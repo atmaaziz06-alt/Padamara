@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ============================================================
+     * PADAMARA Brand Design Tokens (Exact Specification)
+     * ============================================================ */
+    --forest-900: #1e2e20;
+    --forest-700: #2e3b2e;
+    --olive-600: #3f4a1f;
+    --cream-100: #efece6;
+    --cream-200: #e8e3d9;
+    --cream-300: #ebe4d3;
+    --white: #ffffff;
+
+    /* Functional colors (muted natural harmony) */
+    --success: #4f7a3a;
+    --warning: #b8862f;
+    --danger: #9b3d2e;
+    --info: #3d5a4a;
+
+    /* ============================================================
+     * shadcn/ui Theme Mapping (HSL)
+     * ============================================================ */
+    --background: 40 22% 92%; /* #EFECE6 cream-100 */
+    --foreground: 128 21% 15%; /* #1E2E20 forest-900 */
+
+    --card: 0 0% 100%; /* #FFFFFF white */
+    --card-foreground: 128 21% 15%; /* #1E2E20 forest-900 */
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 128 21% 15%;
+
+    --primary: 128 21% 15%; /* #1E2E20 forest-900 */
+    --primary-foreground: 40 22% 92%; /* #EFECE6 cream-100 */
+
+    --secondary: 43 36% 87%; /* #EBE4D3 cream-300 */
+    --secondary-foreground: 128 21% 15%;
+
+    --muted: 40 25% 88%; /* #E8E3D9 cream-200 */
+    --muted-foreground: 128 12% 33%; /* WCAG AA muted forest ink on cream */
+
+    --accent: 75 41% 21%; /* #3F4A1F olive-600 */
+    --accent-foreground: 40 22% 92%;
+
+    --destructive: 8 54% 39%; /* #9B3D2E danger */
+    --destructive-foreground: 40 22% 92%;
+
+    --border: 40 21% 81%; /* cream-200 darkened ~6% */
+    --input: 40 21% 81%;
+    --ring: 75 41% 21%; /* #3F4A1F olive-600 */
+
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased overflow-x-hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-olive-600 ring-offset-2 ring-offset-cream-100;
+  }
+
+  /* Ensure browser autofill text is always crisp dark/black on white inputs */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: #111812;
+    -webkit-box-shadow: 0 0 0px 1000px #ffffff inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+@layer utilities {
+  /* Subtle organic paper grain overlay on cream surfaces */
+  .bg-paper-grain {
+    background-color: var(--cream-100);
+    background-image: radial-gradient(
+      rgba(30, 46, 32, 0.03) 0.75px,
+      transparent 0.75px
+    );
+    background-size: 14px 14px;
+  }
+
+  /* Signature PADAMARA arch shape (rounded top) */
+  .rounded-arch {
+    border-radius: 9999px 9999px 1.25rem 1.25rem;
+  }
+
+  .rounded-arch-sm {
+    border-radius: 9999px 9999px 0.75rem 0.75rem;
+  }
+
+  /* GPU-friendly interactive card lift */
+  .hover-lift {
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .hover-lift:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+
+  /* Stagger animation delays */
+  .stagger-1 {
+    animation-delay: 45ms;
+  }
+  .stagger-2 {
+    animation-delay: 90ms;
+  }
+  .stagger-3 {
+    animation-delay: 135ms;
+  }
+  .stagger-4 {
+    animation-delay: 180ms;
+  }
+
+  /* Hide horizontal scrollbar cleanly on mobile pill strips */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Driver dark mode focus offset override */
+  .driver-shell :focus-visible {
+    @apply ring-2 ring-cream-300 ring-offset-2 ring-offset-forest-900;
+  }
+
+  /* Safe bottom spacing for mobile tab bar */
+  .pb-safe {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
