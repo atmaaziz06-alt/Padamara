@@ -32,6 +32,10 @@ import type {
   CatalogProductDTO,
 } from "@/lib/catalog-data";
 import { SITE_CONFIG } from "@/config/site";
+import {
+  DEMO_STORAGE_KEYS,
+  type MerchantProfileDTO,
+} from "@/lib/merchant-demo-data";
 import { getPrimaryAddress, useAddressStore } from "@/stores/address-store";
 import { useCartStore } from "@/stores/cart-store";
 import {
@@ -41,11 +45,13 @@ import {
 } from "@/lib/utils";
 
 export function StoreDetailView({
-  merchant,
+  merchant: initialMerchant,
 }: {
   merchant: CatalogMerchantDTO;
 }) {
   const router = useRouter();
+  const [merchant, setMerchant] =
+    React.useState<CatalogMerchantDTO>(initialMerchant);
   const { isAuthenticated } = useCustomerAuth();
   const { addresses } = useAddressStore();
   const {
@@ -64,7 +70,24 @@ export function StoreDetailView({
 
   React.useEffect(() => {
     setHydrated(true);
-  }, []);
+    try {
+      const saved = localStorage.getItem(DEMO_STORAGE_KEYS.profile);
+      if (!saved || merchant.slug !== "toko-kelontong-padamara") return;
+      const profile = JSON.parse(saved) as MerchantProfileDTO;
+      setMerchant((current) => ({
+        ...current,
+        name: profile.name,
+        category: profile.category,
+        address: profile.address,
+        description: profile.description,
+        cover_url: profile.cover_url ?? current.cover_url,
+        logo_url: profile.logo_url ?? current.logo_url,
+        is_open: profile.is_open,
+      }));
+    } catch {
+      // Ignore invalid demo storage.
+    }
+  }, [merchant.slug]);
 
   const primaryAddr =
     hydrated && isAuthenticated ? getPrimaryAddress(addresses) : null;

@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -14,6 +16,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MEDIA } from "@/config/media";
 import { SITE_CONFIG } from "@/config/site";
+import {
+  DEMO_STORAGE_KEYS,
+  type MerchantProfileDTO,
+} from "@/lib/merchant-demo-data";
 import { formatDistanceKm, formatRupiah } from "@/lib/utils";
 
 const CATEGORIES = [
@@ -103,6 +109,20 @@ const FEATURED_MERCHANTS = [
 ] as const;
 
 export default function CustomerHomePage() {
+  const [demoProfile, setDemoProfile] =
+    React.useState<MerchantProfileDTO | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const saved = localStorage.getItem(DEMO_STORAGE_KEYS.profile);
+      if (saved) {
+        setDemoProfile(JSON.parse(saved) as MerchantProfileDTO);
+      }
+    } catch {
+      // Ignore invalid demo storage.
+    }
+  }, []);
+
   return (
     <div className="container py-6 sm:py-8 space-y-10 animate-fade-up">
       {/* Hero Section with Signature PADAMARA Arch Image */}
@@ -268,7 +288,12 @@ export default function CustomerHomePage() {
               <Card className="overflow-hidden transition-all duration-200 hover:shadow-brand-md hover:-translate-y-0.5">
                 <div className="relative aspect-[16/10] w-full">
                   <SafeImage
-                    src={merchant.media.cover.src}
+                    src={
+                      merchant.slug === "toko-kelontong-padamara" &&
+                      demoProfile?.cover_url
+                        ? demoProfile.cover_url
+                        : merchant.media.cover.src
+                    }
                     alt={merchant.media.cover.alt}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
