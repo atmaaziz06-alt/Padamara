@@ -17,7 +17,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import {
+  getSupabasePublicEnv,
+  isSupabaseConfigured,
+} from "@/lib/supabase/env";
 import {
   customerRegisterSchema,
   loginSchema,
@@ -83,7 +86,8 @@ export function CustomerLoginForm() {
   };
 
   const handleGoogleLogin = async () => {
-    if (!isSupabaseConfigured()) {
+    const env = getSupabasePublicEnv();
+    if (!env || !isSupabaseConfigured()) {
       const msg =
         "Supabase belum dikonfigurasi. Lengkapi .env.local untuk mengaktifkan Google OAuth.";
       setServerError(msg);
@@ -92,6 +96,29 @@ export function CustomerLoginForm() {
     }
     try {
       setOauthLoading(true);
+
+      // Check Supabase Auth settings first so disabled Google provider doesn't redirect to a raw JSON error page
+      try {
+        const settingsRes = await fetch(`${env.url}/auth/v1/settings`, {
+          headers: { apikey: env.anonKey },
+        });
+        if (settingsRes.ok) {
+          const settings = (await settingsRes.json()) as {
+            external?: { google?: boolean };
+          };
+          if (settings.external && settings.external.google === false) {
+            const msg =
+              "Login Google belum diaktifkan di Supabase Dashboard (Authentication → Providers → Google). Silakan aktifkan terlebih dahulu atau masuk memakai Email & Kata Sandi.";
+            setServerError(msg);
+            toast.error(msg);
+            setOauthLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // Proceed to standard OAuth flow if settings preflight cannot be reached
+      }
+
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
