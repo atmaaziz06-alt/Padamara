@@ -65,6 +65,31 @@ export function CustomerLoginForm() {
   );
   const [isPending, startTransition] = React.useTransition();
   const [oauthLoading, setOauthLoading] = React.useState(false);
+  const [googleAvailable, setGoogleAvailable] = React.useState<boolean>(true);
+
+  React.useEffect(() => {
+    const env = getSupabasePublicEnv();
+    if (!env) {
+      setGoogleAvailable(false);
+      return;
+    }
+    let cancelled = false;
+    fetch(`${env.url}/auth/v1/settings`, {
+      headers: { apikey: env.anonKey },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { external?: { google?: boolean } } | null) => {
+        if (!cancelled && data?.external && data.external.google === false) {
+          setGoogleAvailable(false);
+        }
+      })
+      .catch(() => {
+        // Keep default if settings check cannot be reached
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -193,40 +218,30 @@ export function CustomerLoginForm() {
         </Button>
       </form>
 
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        className="w-full text-xs"
-        onClick={() => {
-          form.setValue("email", "nadia@mahasiswa.id");
-          form.setValue("password", "Padamara123!");
-          toast.info("Akun demo Pelanggan terisi. Klik tombol Masuk.");
-        }}
-      >
-        Isi Cepat Akun Demo (nadia@mahasiswa.id)
-      </Button>
+      {googleAvailable && (
+        <>
+          <div className="relative flex items-center gap-3">
+            <Separator className="flex-1" />
+            <span className="text-xs text-muted-foreground">atau</span>
+            <Separator className="flex-1" />
+          </div>
 
-      <div className="relative flex items-center gap-3">
-        <Separator className="flex-1" />
-        <span className="text-xs text-muted-foreground">atau</span>
-        <Separator className="flex-1" />
-      </div>
-
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full"
-        onClick={handleGoogleLogin}
-        disabled={oauthLoading}
-      >
-        {oauthLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <GoogleIcon />
-        )}
-        Lanjutkan dengan Google
-      </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={handleGoogleLogin}
+            disabled={oauthLoading}
+          >
+            {oauthLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <GoogleIcon />
+            )}
+            Lanjutkan dengan Google
+          </Button>
+        </>
+      )}
 
       <p className="text-center text-sm text-muted-foreground">
         Belum punya akun pelanggan?{" "}

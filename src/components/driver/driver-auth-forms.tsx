@@ -123,20 +123,6 @@ export function DriverLoginForm() {
             </>
           )}
         </Button>
-
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          className="w-full text-xs"
-          onClick={() => {
-            form.setValue("email", "dimas.driver@mahasiswa.id");
-            form.setValue("password", "Padamara123!");
-            toast.info("Akun demo Driver terisi. Klik tombol Masuk.");
-          }}
-        >
-          Isi Cepat Akun Demo (dimas.driver@mahasiswa.id)
-        </Button>
       </form>
 
       <p className="text-center text-sm text-muted-foreground">
