@@ -68,27 +68,9 @@ export function CustomerLoginForm() {
   const [googleAvailable, setGoogleAvailable] = React.useState<boolean>(true);
 
   React.useEffect(() => {
-    const env = getSupabasePublicEnv();
-    if (!env) {
+    if (!isSupabaseConfigured()) {
       setGoogleAvailable(false);
-      return;
     }
-    let cancelled = false;
-    fetch(`${env.url}/auth/v1/settings`, {
-      headers: { apikey: env.anonKey },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { external?: { google?: boolean } } | null) => {
-        if (!cancelled && data?.external && data.external.google === false) {
-          setGoogleAvailable(false);
-        }
-      })
-      .catch(() => {
-        // Keep default if settings check cannot be reached
-      });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   const form = useForm<LoginInput>({
@@ -121,28 +103,6 @@ export function CustomerLoginForm() {
     }
     try {
       setOauthLoading(true);
-
-      // Check Supabase Auth settings first so disabled Google provider doesn't redirect to a raw JSON error page
-      try {
-        const settingsRes = await fetch(`${env.url}/auth/v1/settings`, {
-          headers: { apikey: env.anonKey },
-        });
-        if (settingsRes.ok) {
-          const settings = (await settingsRes.json()) as {
-            external?: { google?: boolean };
-          };
-          if (settings.external && settings.external.google === false) {
-            const msg =
-              "Login Google belum diaktifkan di Supabase Dashboard (Authentication → Providers → Google). Silakan aktifkan terlebih dahulu atau masuk memakai Email & Kata Sandi.";
-            setServerError(msg);
-            toast.error(msg);
-            setOauthLoading(false);
-            return;
-          }
-        }
-      } catch {
-        // Proceed to standard OAuth flow if settings preflight cannot be reached
-      }
 
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithOAuth({
