@@ -15,7 +15,7 @@
 create extension if not exists "pgcrypto";
 
 insert into public.app_settings (id, base_delivery_fee, per_km_fee, commission_percent, service_fee)
-values (1, 5000, 2000, 10.00, 1500)
+values (1, 5000, 2000, 5.00, 500)
 on conflict (id) do nothing;
 
 do $$
@@ -200,7 +200,7 @@ begin
     payment_method, payment_status, paid_at, accepted_at, preparing_at, ready_at
   )
   values
-    (v_ord1, 'PDM-DEMO0001', v_cust1_id, v_m1_id, null, 'ready', 47500, 5000, 1500, 54000, 'Kos Putri Melati', 'Jl. Kampus Utama Gang 3 No. 12', -6.3621, 106.8245, 'qris', 'paid', now() - interval '16 minutes', now() - interval '15 minutes', now() - interval '10 minutes', now() - interval '2 minutes'),
-    (v_ord2, 'PDM-DEMO0002', v_cust2_id, v_m2_id, v_drv1_id, 'delivered', 58000, 5000, 1500, 64500, 'Asrama Putra Blok B', 'Jl. Kampus Utara No. 8', -6.3614, 106.8276, 'ewallet', 'paid', now() - interval '2 hours', now() - interval '2 hours', now() - interval '110 minutes', now() - interval '95 minutes')
+    (v_ord1, 'PDM-DEMO0001', v_cust1_id, v_m1_id, null, 'ready', 47500, 5000, 500, 53000, 'Kos Putri Melati', 'Jl. Kampus Utama Gang 3 No. 12', -6.3621, 106.8245, 'qris', 'paid', now() - interval '16 minutes', now() - interval '15 minutes', now() - interval '10 minutes', now() - interval '2 minutes'),
+    (v_ord2, 'PDM-DEMO0002', v_cust2_id, v_m2_id, v_drv1_id, 'delivered', 58000, 5000, 500, 63500, 'Asrama Putra Blok B', 'Jl. Kampus Utara No. 8', -6.3614, 106.8276, 'ewallet', 'paid', now() - interval '2 hours', now() - interval '2 hours', now() - interval '110 minutes', now() - interval '95 minutes')
   on conflict (id) do nothing;
 end $$;

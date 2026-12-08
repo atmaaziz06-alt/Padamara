@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { SITE_CONFIG } from "@/config/site";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MEDIA } from "@/config/media";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -539,7 +540,7 @@ export default function DriverOrdersPage() {
                       </span>
                     </div>
                     <div className="flex justify-between text-muted-foreground">
-                      <span>Komisi Platform (10%)</span>
+                      <span>Komisi Platform ({SITE_CONFIG.defaultFees.commissionPercent}%)</span>
                       <span className="font-medium text-brand-danger">
                         -{formatRupiah(activeOrder.commissionAmount)}
                       </span>

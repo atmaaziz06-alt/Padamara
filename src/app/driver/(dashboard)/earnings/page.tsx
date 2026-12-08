@@ -32,6 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SITE_CONFIG } from "@/config/site";
 import {
   useDriverStore,
   type DriverPayoutRecord,
@@ -193,7 +194,7 @@ export default function DriverEarningsPage() {
         <Card className="bg-white">
           <CardContent className="p-5 space-y-1.5">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <span>Potongan Komisi (10%)</span>
+              <span>Potongan Komisi ({SITE_CONFIG.defaultFees.commissionPercent}%)</span>
               <Percent className="h-4 w-4 text-olive-600" />
             </div>
             <p className="font-heading text-2xl font-extrabold text-forest-900">

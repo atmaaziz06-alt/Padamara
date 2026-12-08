@@ -44,15 +44,21 @@ export async function approveMenuItemAction(
   const ctx = await requireAdminClient();
   if ("error" in ctx) return { success: false, error: ctx.error };
 
-  const { error } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("menu_items")
     .update({
       approval_status: "approved",
       rejection_reason: null,
     })
-    .eq("id", itemId);
+    .eq("id", itemId)
+    .eq("approval_status", "pending")
+    .select("id")
+    .maybeSingle();
 
   if (error) return { success: false, error: error.message };
+  if (!data) {
+    return { success: false, error: "Produk tidak ditemukan atau sudah ditinjau." };
+  }
 
   revalidatePath("/admin/approvals");
   revalidatePath("/admin");
@@ -74,15 +80,23 @@ export async function bulkApproveMenuItemsAction(
   const ctx = await requireAdminClient();
   if ("error" in ctx) return { success: false, error: ctx.error };
 
-  const { error } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("menu_items")
     .update({
       approval_status: "approved",
       rejection_reason: null,
     })
-    .in("id", itemIds);
+    .in("id", itemIds)
+    .eq("approval_status", "pending")
+    .select("id");
 
   if (error) return { success: false, error: error.message };
+  if (data.length !== itemIds.length) {
+    return {
+      success: false,
+      error: `${data.length} dari ${itemIds.length} produk disetujui. Muat ulang antrean dan tinjau sisanya.`,
+    };
+  }
 
   revalidatePath("/admin/approvals");
   revalidatePath("/admin");
@@ -112,15 +126,21 @@ export async function rejectMenuItemAction(
   const ctx = await requireAdminClient();
   if ("error" in ctx) return { success: false, error: ctx.error };
 
-  const { error } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("menu_items")
     .update({
       approval_status: "rejected",
       rejection_reason: parsed.data.reason,
     })
-    .eq("id", itemId);
+    .eq("id", itemId)
+    .eq("approval_status", "pending")
+    .select("id")
+    .maybeSingle();
 
   if (error) return { success: false, error: error.message };
+  if (!data) {
+    return { success: false, error: "Produk tidak ditemukan atau sudah ditinjau." };
+  }
 
   revalidatePath("/admin/approvals");
   revalidatePath("/admin");
@@ -152,15 +172,21 @@ export async function reviewMerchantAction(
   const ctx = await requireAdminClient();
   if ("error" in ctx) return { success: false, error: ctx.error };
 
-  const { error } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("merchants")
     .update({
       is_verified: approve,
       rejection_reason: approve ? null : (reason ?? "").trim(),
     })
-    .eq("id", merchantId);
+    .eq("id", merchantId)
+    .eq("is_verified", false)
+    .select("id")
+    .maybeSingle();
 
   if (error) return { success: false, error: error.message };
+  if (!data) {
+    return { success: false, error: "Toko tidak ditemukan atau sudah ditinjau." };
+  }
 
   revalidatePath("/admin/approvals");
   revalidatePath("/admin");
@@ -197,15 +223,21 @@ export async function reviewDriverAction(
   const ctx = await requireAdminClient();
   if ("error" in ctx) return { success: false, error: ctx.error };
 
-  const { error } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("drivers")
     .update({
       is_verified: approve,
       rejection_reason: approve ? null : (reason ?? "").trim(),
     })
-    .eq("id", driverId);
+    .eq("id", driverId)
+    .eq("is_verified", false)
+    .select("id")
+    .maybeSingle();
 
   if (error) return { success: false, error: error.message };
+  if (!data) {
+    return { success: false, error: "Driver tidak ditemukan atau sudah ditinjau." };
+  }
 
   revalidatePath("/admin/approvals");
   revalidatePath("/admin");

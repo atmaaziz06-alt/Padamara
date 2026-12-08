@@ -183,7 +183,7 @@ export function AddressPickerDialog({
       setLng(SITE_CONFIG.defaultMapCenter.lng);
       setLabel("Kos");
       setNotes("");
-      setIsDefault(addresses.length === 0 || true);
+      setIsDefault(addresses.length === 0);
       if (autoDetectOnOpen) {
         detectCurrentGps();
       } else {

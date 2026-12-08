@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { MEDIA } from "@/config/media";
+import { SITE_CONFIG } from "@/config/site";
 import { useOrdersStore } from "@/stores/orders-store";
 
 export interface DriverOrderItem {
@@ -67,8 +68,8 @@ const SAMPLE_READY_POOL: DriverOrderDTO[] = [
     deliveryLng: 106.8245,
     distanceKm: 0.7,
     deliveryFee: 7000,
-    netEarning: 6300,
-    commissionAmount: 700,
+    netEarning: 6650,
+    commissionAmount: 350,
     status: "ready",
     items: [
       { name: "Beras Pulen Premium 5 kg", qty: 1 },
@@ -94,8 +95,8 @@ const SAMPLE_READY_POOL: DriverOrderDTO[] = [
     deliveryLng: 106.8268,
     distanceKm: 0.6,
     deliveryFee: 6000,
-    netEarning: 5400,
-    commissionAmount: 600,
+    netEarning: 5700,
+    commissionAmount: 300,
     status: "ready",
     items: [
       { name: "Kopi Susu Sachet (1 Renceng)", qty: 1 },
@@ -121,8 +122,8 @@ const SAMPLE_READY_POOL: DriverOrderDTO[] = [
     deliveryLng: 106.8232,
     distanceKm: 0.4,
     deliveryFee: 5000,
-    netEarning: 4500,
-    commissionAmount: 500,
+    netEarning: 4750,
+    commissionAmount: 250,
     status: "ready",
     items: [
       { name: "Sabun Mandi Cair Refill 450ml", qty: 1 },
@@ -149,8 +150,8 @@ const INITIAL_COMPLETED: DriverOrderDTO[] = [
     deliveryLng: 106.8278,
     distanceKm: 0.5,
     deliveryFee: 6000,
-    netEarning: 5400,
-    commissionAmount: 600,
+    netEarning: 5700,
+    commissionAmount: 300,
     status: "delivered",
     items: [
       { name: "Air Mineral Galon 19 Liter", qty: 1 },
@@ -175,8 +176,8 @@ const INITIAL_COMPLETED: DriverOrderDTO[] = [
     deliveryLng: 106.8249,
     distanceKm: 0.8,
     deliveryFee: 7000,
-    netEarning: 6300,
-    commissionAmount: 700,
+    netEarning: 6650,
+    commissionAmount: 350,
     status: "delivered",
     items: [{ name: "Paket Mie Instan Goreng (5 pcs)", qty: 2 }],
     createdAt: new Date(Date.now() - 180 * 60 * 1000).toISOString(),
@@ -337,7 +338,9 @@ export const useDriverStore = create<DriverStoreState>()(
               Math.pow(order.deliveryLng - order.merchantLng, 2) * 111
           )
         );
-        const commissionAmount = Math.round(order.deliveryFee * 0.1);
+        const commissionAmount = Math.round(
+          (order.deliveryFee * SITE_CONFIG.defaultFees.commissionPercent) / 100
+        );
         const fresh: DriverOrderDTO = {
           id: `drv-${order.id}`,
           orderNumber: order.orderNumber,
@@ -383,8 +386,8 @@ export const useDriverStore = create<DriverStoreState>()(
           deliveryLng: 106.8276,
           distanceKm: 0.5,
           deliveryFee: 6000,
-          netEarning: 5400,
-          commissionAmount: 600,
+          netEarning: 5700,
+          commissionAmount: 300,
           status: "ready",
           items: [
             { name: "Minyak Goreng Pouch 1 Liter", qty: 1 },

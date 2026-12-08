@@ -19,8 +19,8 @@ export const SITE_CONFIG = {
   defaultFees: {
     baseDeliveryFee: 5000,
     perKmFee: 2000,
-    serviceFee: 1500,
-    commissionPercent: 10,
+    serviceFee: 500,
+    commissionPercent: 5,
   },
   themeColor: "#1E2E20",
   backgroundColor: "#EFECE6",

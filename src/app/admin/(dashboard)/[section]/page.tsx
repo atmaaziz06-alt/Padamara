@@ -8,6 +8,7 @@ import { DEMO_STORAGE_KEYS, type MerchantProfileDTO } from "@/lib/merchant-demo-
 import { useOrdersStore } from "@/stores/orders-store";
 import { useDriverStore } from "@/stores/driver-store";
 import { formatRupiah } from "@/lib/utils";
+import { SITE_CONFIG } from "@/config/site";
 
 const DEMO_REVIEWS = [
   { name: "Nadia Kusuma", target: "Toko Kelontong Padamara", score: 5, text: "Pesanan cepat, barang lengkap, dan pengantarnya ramah." },
@@ -195,7 +196,12 @@ export default function AdminSectionPage() {
 
       {section === "settings" && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[["Ongkir Dasar", "Rp 5.000"], ["Tarif Per Kilometer", "Rp 2.000"], ["Biaya Layanan", "Rp 1.500"], ["Komisi Platform", "10%"]].map(([label, value]) => (
+          {[
+            ["Ongkir Dasar", formatRupiah(SITE_CONFIG.defaultFees.baseDeliveryFee)],
+            ["Tarif Per Kilometer", formatRupiah(SITE_CONFIG.defaultFees.perKmFee)],
+            ["Biaya Admin", formatRupiah(SITE_CONFIG.defaultFees.serviceFee)],
+            ["Komisi Platform", `${SITE_CONFIG.defaultFees.commissionPercent}%`],
+          ].map(([label, value]) => (
             <div key={label} className="rounded-xl border border-border bg-white p-5"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-2 text-xl font-bold text-forest-900">{value}</p></div>
           ))}
         </div>

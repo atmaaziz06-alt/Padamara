@@ -47,15 +47,6 @@ export async function addAddressAction(
     return { success: false, error: "Silakan masuk untuk menyimpan alamat." };
   }
 
-  // Ensure strictly 1 primary address if user selected isDefault
-  if (parsed.data.isDefault) {
-    await supabase
-      .from("addresses")
-      .update({ is_default: false })
-      .eq("user_id", user.id)
-      .eq("is_default", true);
-  }
-
   const { data, error } = await supabase
     .from("addresses")
     .insert({
@@ -115,15 +106,6 @@ export async function updateAddressAction(
     return { success: false, error: "Silakan masuk terlebih dahulu." };
   }
 
-  if (parsed.data.isDefault) {
-    await supabase
-      .from("addresses")
-      .update({ is_default: false })
-      .eq("user_id", user.id)
-      .neq("id", id)
-      .eq("is_default", true);
-  }
-
   const { data, error } = await supabase
     .from("addresses")
     .update({
@@ -173,22 +155,19 @@ export async function setDefaultAddressAction(
     return { success: false, error: "Silakan masuk terlebih dahulu." };
   }
 
-  // Unset all existing defaults for this user first
-  await supabase
-    .from("addresses")
-    .update({ is_default: false })
-    .eq("user_id", user.id)
-    .eq("is_default", true);
-
-  // Set strictly this address as primary
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("addresses")
     .update({ is_default: true })
     .eq("id", id)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .select("id")
+    .maybeSingle();
 
-  if (error) {
-    return { success: false, error: error.message };
+  if (error || !data) {
+    return {
+      success: false,
+      error: error?.message ?? "Alamat tidak ditemukan.",
+    };
   }
 
   revalidatePath("/profile");

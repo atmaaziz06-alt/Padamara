@@ -74,7 +74,6 @@ export function AddressManager({
     if (addr.is_default) return;
     setBusyId(addr.id);
     try {
-      setDefaultAddressLocal(addr.id);
       if (!isDemoMode) {
         const res = await setDefaultAddressAction(addr.id);
         if (!res.success) {
@@ -82,6 +81,7 @@ export function AddressManager({
           return;
         }
       }
+      setDefaultAddressLocal(addr.id);
       toast.success(`"${addr.label}" sekarang menjadi satu-satunya Alamat Utama.`);
       onSelectAddress?.({ ...addr, is_default: true });
     } finally {
@@ -92,7 +92,6 @@ export function AddressManager({
   const handleDelete = async (addr: SavedAddressDTO) => {
     setBusyId(addr.id);
     try {
-      deleteAddressLocal(addr.id);
       if (!isDemoMode) {
         const res = await deleteAddressAction(addr.id);
         if (!res.success) {
@@ -100,6 +99,7 @@ export function AddressManager({
           return;
         }
       }
+      deleteAddressLocal(addr.id);
       toast.success(`Alamat "${addr.label}" dihapus.`);
     } finally {
       setBusyId(null);

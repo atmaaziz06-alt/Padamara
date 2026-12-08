@@ -10,50 +10,14 @@ import {
   Store,
   TrendingUp,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { SITE_CONFIG } from "@/config/site";
 import { formatRupiah } from "@/lib/utils";
 import { DEMO_CATALOG_MERCHANTS } from "@/lib/catalog-data";
 import { BUILTIN_DEMO_ACCOUNTS } from "@/lib/demo-auth";
 import { useOrdersStore } from "@/stores/orders-store";
 import { useDriverStore } from "@/stores/driver-store";
-
-const PENDING_PREVIEW = [
-  {
-    id: "PRD-01",
-    type: "Produk",
-    title: "Susu UHT Full Cream 1 Liter",
-    owner: "Toko Kelontong Padamara",
-    detail: formatRupiah(19500),
-    status: "Menunggu",
-  },
-  {
-    id: "STR-02",
-    type: "Toko",
-    title: "Warung Kelontong Sejahtera",
-    owner: "Pak Arman",
-    detail: "Area Gerbang Timur",
-    status: "Menunggu",
-  },
-  {
-    id: "DRV-03",
-    type: "Driver",
-    title: "Farhan Hakim (NIM 220681234)",
-    owner: "Universitas Padamara",
-    detail: "KTM diunggah",
-    status: "Menunggu",
-  },
-] as const;
 
 export default function AdminOverviewPage() {
   const orders = useOrdersStore((state) => state.orders);
@@ -152,29 +116,28 @@ export default function AdminOverviewPage() {
         <Card className="border-olive-600/30 bg-cream-300/40">
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-olive-600 flex items-center justify-between">
-              Perlu Persetujuan
+              Operasional Aktif
               <CheckSquare className="h-4 w-4 text-olive-600" />
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="font-heading text-2xl font-extrabold text-forest-900">
-              {activeOrders + (activeDriverOrder ? 1 : 0)}
+              {activeOrders}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              {activeOrders} pesanan aktif · {activeDriverOrder ? "1 pengantaran" : "0 pengantaran"}
+              {activeOrders} pesanan aktif · {activeDriverOrder ? "1 pengantaran berjalan" : "Tidak ada pengantaran"}
             </p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Dense Approval Queue Table Preview */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <div>
             <CardTitle>Antrean Persetujuan Terbaru</CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
-              Setiap produk baru, mitra toko, dan driver mahasiswa wajib
-              diverifikasi admin sebelum aktif.
+              Buka antrean aktual untuk meninjau dan menyetujui produk, mitra
+              toko, serta driver.
             </p>
           </div>
           <Button variant="outline" size="sm" asChild>
@@ -184,37 +147,13 @@ export default function AdminOverviewPage() {
             </Link>
           </Button>
         </CardHeader>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Jenis</TableHead>
-                <TableHead>Item / Nama</TableHead>
-                <TableHead>Pemilik / Asal</TableHead>
-                <TableHead>Detail</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {PENDING_PREVIEW.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className="font-mono text-xs">{row.id}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{row.type}</Badge>
-                  </TableCell>
-                  <TableCell className="font-semibold">{row.title}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {row.owner}
-                  </TableCell>
-                  <TableCell>{row.detail}</TableCell>
-                  <TableCell>
-                    <Badge variant="warning">{row.status}</Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <CardContent>
+          <Button asChild>
+            <Link href="/admin/approvals">
+              Buka antrean dan tinjau
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
         </CardContent>
       </Card>
     </div>

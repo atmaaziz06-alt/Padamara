@@ -288,14 +288,14 @@ create table public.app_settings (
   id integer primary key default 1 check (id = 1),
   base_delivery_fee integer not null default 5000 check (base_delivery_fee >= 0),
   per_km_fee integer not null default 2000 check (per_km_fee >= 0),
-  commission_percent numeric(5, 2) not null default 10.00 check (commission_percent between 0 and 100),
-  service_fee integer not null default 1500 check (service_fee >= 0),
+  commission_percent numeric(5, 2) not null default 5.00 check (commission_percent between 0 and 100),
+  service_fee integer not null default 500 check (service_fee >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 insert into public.app_settings (id, base_delivery_fee, per_km_fee, commission_percent, service_fee)
-values (1, 5000, 2000, 10.00, 1500)
+values (1, 5000, 2000, 5.00, 500)
 on conflict (id) do nothing;
 
 -- ----------------------------------------------------------------------------

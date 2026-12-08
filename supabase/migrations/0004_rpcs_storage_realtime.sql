@@ -116,7 +116,7 @@ begin
   v_distance_km := public.haversine_km(v_merchant.lat, v_merchant.lng, p_delivery_lat, p_delivery_lng);
   v_delivery_fee := coalesce(v_settings.base_delivery_fee, 5000)
     + (ceil(greatest(0, v_distance_km - 1.0))::integer * coalesce(v_settings.per_km_fee, 2000));
-  v_service_fee := coalesce(v_settings.service_fee, 1500);
+  v_service_fee := coalesce(v_settings.service_fee, 500);
   v_total := v_subtotal + v_delivery_fee + v_service_fee;
 
   v_initial_status := case when p_payment_method = 'cod' then 'pending_payment' else 'pending_payment' end;

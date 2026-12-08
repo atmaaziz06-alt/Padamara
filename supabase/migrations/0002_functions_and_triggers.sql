@@ -465,7 +465,7 @@ begin
     -- On delivered: credit driver_earnings (delivery_fee minus commission)
     if new.status = 'delivered' and new.driver_id is not null then
       select commission_percent into v_commission_pct from public.app_settings where id = 1;
-      v_commission_pct := coalesce(v_commission_pct, 10.00);
+      v_commission_pct := coalesce(v_commission_pct, 5.00);
       v_commission_amt := round(new.delivery_fee * v_commission_pct / 100.0)::integer;
       v_driver_net := greatest(0, new.delivery_fee - v_commission_amt);
 

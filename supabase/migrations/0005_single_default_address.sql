@@ -26,8 +26,19 @@ begin
     where user_id = new.user_id
       and id is distinct from new.id
       and is_default = true;
-  else
-    -- If inserting first address or unsetting default with no other default, keep one default
+  elsif tg_op = 'INSERT' then
+    select exists (
+      select 1
+      from public.addresses
+      where user_id = new.user_id
+        and id is distinct from new.id
+        and is_default = true
+    ) into v_has_other_default;
+
+    if not v_has_other_default then
+      new.is_default := true;
+    end if;
+  elsif old.is_default = true and pg_trigger_depth() = 1 then
     select exists (
       select 1
       from public.addresses
