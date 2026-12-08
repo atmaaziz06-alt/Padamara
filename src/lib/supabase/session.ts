@@ -23,12 +23,11 @@ export interface CurrentSession {
 }
 
 export async function getCurrentUserSession(): Promise<CurrentSession | null> {
-  if (!isSupabaseConfigured()) {
-    const cookieStore = await cookies();
-    const raw = cookieStore.get(DEMO_SESSION_COOKIE)?.value;
-    const demo = parseDemoSession(raw);
-    if (!demo) return null;
+  const cookieStore = await cookies();
+  const rawDemoCookie = cookieStore.get(DEMO_SESSION_COOKIE)?.value;
+  const demo = parseDemoSession(rawDemoCookie);
 
+  if (demo) {
     const now = new Date().toISOString();
     return {
       userId: demo.userId,
@@ -53,6 +52,10 @@ export async function getCurrentUserSession(): Promise<CurrentSession | null> {
         university: demo.university,
       },
     };
+  }
+
+  if (!isSupabaseConfigured()) {
+    return null;
   }
 
   const supabase = await createServerSupabaseClient();

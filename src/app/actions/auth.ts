@@ -140,12 +140,33 @@ export async function loginWithRoleAction(
   }
 
   const supabase = await createServerSupabaseClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: parsed.data.email,
-    password: parsed.data.password,
-  });
+  let authData;
+  let authError;
+  try {
+    const result = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
+    authData = result.data;
+    authError = result.error;
+  } catch {
+    const demoAccount = findBuiltinDemoAccount(
+      parsed.data.email,
+      parsed.data.password
+    );
+    if (demoAccount?.role === expectedRole) {
+      await setDemoCookie(demoAccount);
+      revalidatePath("/", "layout");
+      redirect(getSafeRedirectPath(input.next, expectedRole));
+    }
+    return {
+      error:
+        "Supabase belum dapat dijangkau. Gunakan akun demo bawaan untuk sementara.",
+    };
+  }
 
-  if (error || !data.user) {
+  if (authError || !authData.user) {
+    const error = authError;
     return {
       error: mapSupabaseAuthError(
         error?.message ?? "Gagal masuk. Coba lagi beberapa saat."
@@ -156,7 +177,7 @@ export async function loginWithRoleAction(
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, is_suspended")
-    .eq("id", data.user.id)
+    .eq("id", authData.user.id)
     .single();
 
   if (profileError || !profile) {

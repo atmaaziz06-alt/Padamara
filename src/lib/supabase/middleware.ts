@@ -64,20 +64,20 @@ export async function updateSession(request: NextRequest) {
   const requirement = getRequiredRoleForPath(pathname);
 
   const env = getSupabasePublicEnv();
-  if (!env) {
-    // Enforce demo cookie session when Supabase env vars are not set yet
-    if (requirement) {
-      const rawCookie = request.cookies.get(DEMO_SESSION_COOKIE)?.value;
-      const demo = parseDemoSession(rawCookie);
+  const rawDemoCookie = request.cookies.get(DEMO_SESSION_COOKIE)?.value;
+  const demoSession = parseDemoSession(rawDemoCookie);
 
-      if (!demo) {
+  if (!env || demoSession) {
+    // Demo cookie remains valid when Supabase env/DNS is temporarily unavailable.
+    if (requirement) {
+      if (!demoSession) {
         const loginUrl = request.nextUrl.clone();
         loginUrl.pathname = requirement.loginPath;
         loginUrl.searchParams.set("next", pathname);
         return NextResponse.redirect(loginUrl);
       }
 
-      if (demo.role !== requirement.role) {
+      if (demoSession.role !== requirement.role) {
         const loginUrl = request.nextUrl.clone();
         loginUrl.pathname = requirement.loginPath;
         loginUrl.searchParams.set("error", "role_mismatch");
