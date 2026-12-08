@@ -359,8 +359,8 @@ export const MEDIA = {
 
   drivers: {
     driver1: {
-      src: unsplash("photo-1506794778202-cad84cf45f1d", 300),
-      alt: "Driver Mahasiswa 1",
+      src: unsplash("photo-1558981806-ec527fa84c39", 800),
+      alt: "Motor driver untuk pengantaran mahasiswa",
     },
     driver2: {
       src: unsplash("photo-1519085360753-af0119f7cbe7", 300),

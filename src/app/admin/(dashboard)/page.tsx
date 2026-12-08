@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -21,6 +23,10 @@ import {
 } from "@/components/ui/table";
 import { SITE_CONFIG } from "@/config/site";
 import { formatRupiah } from "@/lib/utils";
+import { DEMO_CATALOG_MERCHANTS } from "@/lib/catalog-data";
+import { BUILTIN_DEMO_ACCOUNTS } from "@/lib/demo-auth";
+import { useOrdersStore } from "@/stores/orders-store";
+import { useDriverStore } from "@/stores/driver-store";
 
 const PENDING_PREVIEW = [
   {
@@ -50,6 +56,25 @@ const PENDING_PREVIEW = [
 ] as const;
 
 export default function AdminOverviewPage() {
+  const orders = useOrdersStore((state) => state.orders);
+  const isDriverOnline = useDriverStore((state) => state.isOnline);
+  const activeDriverOrder = useDriverStore((state) => state.activeOrder);
+  const activeOrders = orders.filter(
+    (order) => order.status !== "delivered" && order.status !== "cancelled"
+  ).length;
+  const gmv = orders
+    .filter((order) => order.status === "delivered")
+    .reduce((total, order) => total + order.total, 0);
+  const openMerchants = DEMO_CATALOG_MERCHANTS.filter(
+    (merchant) => merchant.is_open
+  ).length;
+  const demoDrivers = BUILTIN_DEMO_ACCOUNTS.filter(
+    (account) => account.role === "driver"
+  );
+  const onlineDrivers = isDriverOnline
+    ? demoDrivers.filter((driver) => driver.isVerified).length
+    : 0;
+
   return (
     <div className="space-y-6 animate-fade-up">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -81,7 +106,7 @@ export default function AdminOverviewPage() {
           </CardHeader>
           <CardContent>
             <p className="font-heading text-2xl font-extrabold text-forest-900">
-              148
+              {orders.length}
             </p>
             <p className="text-xs text-brand-success font-medium mt-1">
               96% selesai tepat waktu
@@ -98,7 +123,7 @@ export default function AdminOverviewPage() {
           </CardHeader>
           <CardContent>
             <p className="font-heading text-2xl font-extrabold text-forest-900">
-              {formatRupiah(4260000)}
+              {formatRupiah(gmv)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
               Komisi platform {SITE_CONFIG.defaultFees.commissionPercent}%
@@ -115,11 +140,11 @@ export default function AdminOverviewPage() {
           </CardHeader>
           <CardContent>
             <p className="font-heading text-2xl font-extrabold text-forest-900">
-              18 / 32
+              {openMerchants} / {demoDrivers.length}
             </p>
             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
               <Bike className="h-3.5 w-3.5 text-olive-600" />
-              18 toko buka · 32 driver online
+              {openMerchants} toko buka · {onlineDrivers} driver online
             </p>
           </CardContent>
         </Card>
@@ -133,10 +158,10 @@ export default function AdminOverviewPage() {
           </CardHeader>
           <CardContent>
             <p className="font-heading text-2xl font-extrabold text-forest-900">
-              3
+              {activeOrders + (activeDriverOrder ? 1 : 0)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              1 produk · 1 toko · 1 driver
+              {activeOrders} pesanan aktif · {activeDriverOrder ? "1 pengantaran" : "0 pengantaran"}
             </p>
           </CardContent>
         </Card>

@@ -185,6 +185,11 @@ interface OrdersStoreState {
   hydrateServerOrders: (serverOrders: CustomerOrderDTO[]) => void;
   addOrderLocal: (order: CustomerOrderDTO) => void;
   advanceDemoOrderStatus: (orderId: string) => void;
+  syncOrderStatusLocal: (
+    orderNumber: string,
+    status: OrderStatus,
+    driver?: { name: string; phone: string; studentId: string }
+  ) => void;
   cancelOrderLocal: (orderId: string) => void;
 }
 
@@ -242,6 +247,22 @@ export const useOrdersStore = create<OrdersStoreState>()(
                 : o.driverLng,
             };
           }),
+        });
+      },
+
+      syncOrderStatusLocal: (orderNumber, status, driver) => {
+        set({
+          orders: get().orders.map((order) =>
+            order.orderNumber === orderNumber
+              ? {
+                  ...order,
+                  status,
+                  driverName: driver?.name ?? order.driverName,
+                  driverPhone: driver?.phone ?? order.driverPhone,
+                  driverStudentId: driver?.studentId ?? order.driverStudentId,
+                }
+              : order
+          ),
         });
       },
 

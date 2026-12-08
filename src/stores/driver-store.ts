@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { MEDIA } from "@/config/media";
+import { useOrdersStore } from "@/stores/orders-store";
 
 export interface DriverOrderItem {
   name: string;
@@ -207,6 +208,22 @@ interface DriverStoreState {
     accountNumber: string
   ) => { success: boolean; message: string };
   updateVehicleProfile: (profile: DriverVehicleProfile) => void;
+  addCustomerOrderLocal: (order: {
+    id: string;
+    orderNumber: string;
+    merchantName: string;
+    merchantLat: number;
+    merchantLng: number;
+    customerName: string;
+    customerPhone: string;
+    deliveryLabel: string;
+    deliveryAddress: string;
+    deliveryNotes?: string | null;
+    deliveryLat: number;
+    deliveryLng: number;
+    deliveryFee: number;
+    items: { name: string; qty: number }[];
+  }) => void;
 }
 
 export const useDriverStore = create<DriverStoreState>()(
@@ -261,6 +278,11 @@ export const useDriverStore = create<DriverStoreState>()(
           driverLat: target.merchantLat + 0.0007,
           driverLng: target.merchantLng - 0.0005,
         });
+        useOrdersStore.getState().syncOrderStatusLocal(target.orderNumber, "driver_assigned", {
+          name: "Dimas Saputra",
+          phone: "6281234560011",
+          studentId: "NIM 210678912",
+        });
         return {
           success: true,
           message: `Pesanan ${target.orderNumber} berhasil diambil! Silakan menuju ${target.merchantName}.`,
@@ -278,6 +300,11 @@ export const useDriverStore = create<DriverStoreState>()(
           driverLat: (active.merchantLat + active.deliveryLat) / 2,
           driverLng: (active.merchantLng + active.deliveryLng) / 2,
         });
+        useOrdersStore.getState().syncOrderStatusLocal(active.orderNumber, "picked_up", {
+          name: "Dimas Saputra",
+          phone: "6281234560011",
+          studentId: "NIM 210678912",
+        });
       },
 
       markDeliveredLocal: () => {
@@ -294,7 +321,47 @@ export const useDriverStore = create<DriverStoreState>()(
           driverLat: active.deliveryLat,
           driverLng: active.deliveryLng,
         });
+        useOrdersStore.getState().syncOrderStatusLocal(active.orderNumber, "delivered", {
+          name: "Dimas Saputra",
+          phone: "6281234560011",
+          studentId: "NIM 210678912",
+        });
         return finished;
+      },
+
+      addCustomerOrderLocal: (order) => {
+        const distanceKm = Math.max(
+          0.1,
+          Math.sqrt(
+            Math.pow(order.deliveryLat - order.merchantLat, 2) * 111 +
+              Math.pow(order.deliveryLng - order.merchantLng, 2) * 111
+          )
+        );
+        const commissionAmount = Math.round(order.deliveryFee * 0.1);
+        const fresh: DriverOrderDTO = {
+          id: `drv-${order.id}`,
+          orderNumber: order.orderNumber,
+          merchantName: order.merchantName,
+          merchantCoverUrl: MEDIA.merchants.kelontongPadamara.cover.src,
+          merchantAddress: "Jl. Kampus Pusat Blok A No. 2",
+          merchantLat: order.merchantLat,
+          merchantLng: order.merchantLng,
+          customerName: order.customerName,
+          customerPhone: order.customerPhone,
+          deliveryLabel: order.deliveryLabel,
+          deliveryAddress: order.deliveryAddress,
+          deliveryNotes: order.deliveryNotes,
+          deliveryLat: order.deliveryLat,
+          deliveryLng: order.deliveryLng,
+          distanceKm: Number(distanceKm.toFixed(1)),
+          deliveryFee: order.deliveryFee,
+          netEarning: order.deliveryFee - commissionAmount,
+          commissionAmount,
+          status: "ready",
+          items: order.items,
+          createdAt: new Date().toISOString(),
+        };
+        set({ availableOrders: [fresh, ...get().availableOrders] });
       },
 
       spawnSampleOrdersLocal: () => {

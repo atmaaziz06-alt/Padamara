@@ -682,7 +682,7 @@ export function MerchantMenuManager({
 
       {/* Add / Edit / Resubmit Product Dialog */}
       <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
-        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingItem
@@ -717,8 +717,8 @@ export function MerchantMenuManager({
             {/* Photo Uploader + Preset Picker */}
             <div className="space-y-2.5">
               <Label>Foto Produk</Label>
-              <div className="flex flex-col sm:flex-row gap-4 items-start">
-                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl border border-border bg-cream-200">
+              <div className="grid gap-3 sm:grid-cols-[112px_minmax(0,1fr)] items-start">
+                <div className="relative aspect-square w-[112px] max-w-full overflow-hidden rounded-xl border border-border bg-cream-200">
                   {imagePreview.startsWith("data:") ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -739,7 +739,7 @@ export function MerchantMenuManager({
                 <div className="flex-1 space-y-2 w-full">
                   <label
                     htmlFor="product-photo-upload"
-                    className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-olive-600/40 bg-cream-100/80 px-4 py-3 text-xs font-semibold text-forest-900 hover:bg-cream-200 transition-colors"
+                    className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-olive-600/40 bg-cream-100/80 px-3 text-xs font-semibold text-forest-900 hover:bg-cream-200 transition-colors"
                   >
                     <Upload className="h-4 w-4 text-olive-600" />
                     {imageFile
@@ -761,7 +761,7 @@ export function MerchantMenuManager({
               </div>
 
               {/* Quick Grocery Photo Presets */}
-              <div className="flex gap-2 overflow-x-auto pb-1 pt-1">
+              <div className="grid grid-cols-4 gap-2 pt-1 sm:grid-cols-8">
                 {PRODUCT_PHOTO_PRESETS.map((preset) => {
                   const selected = !imageFile && imageUrl === preset.src;
                   return (
@@ -769,13 +769,13 @@ export function MerchantMenuManager({
                       key={preset.label}
                       type="button"
                       onClick={() => handlePickPreset(preset.src)}
-                      className={`group shrink-0 flex flex-col items-center gap-1 rounded-xl p-1 border transition-colors ${
+                      className={`group min-w-0 flex flex-col items-center gap-1 rounded-xl p-1 border transition-colors ${
                         selected
                           ? "border-olive-600 bg-cream-300/70"
                           : "border-transparent hover:bg-cream-200"
                       }`}
                     >
-                      <div className="relative h-12 w-12 overflow-hidden rounded-lg">
+                      <div className="relative aspect-square w-full max-w-14 overflow-hidden rounded-lg">
                         <SafeImage
                           src={preset.src}
                           alt={preset.label}
@@ -783,7 +783,7 @@ export function MerchantMenuManager({
                           sizes="48px"
                         />
                       </div>
-                      <span className="text-[10px] font-medium text-forest-900 max-w-[58px] truncate">
+                      <span className="w-full truncate text-center text-[10px] font-medium text-forest-900">
                         {preset.label}
                       </span>
                     </button>

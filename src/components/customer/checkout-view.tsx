@@ -49,6 +49,7 @@ import {
 } from "@/lib/payments/provider";
 import { getPrimaryAddress, useAddressStore } from "@/stores/address-store";
 import { useCartStore } from "@/stores/cart-store";
+import { useDriverStore } from "@/stores/driver-store";
 import { generateOrderCode, useOrdersStore } from "@/stores/orders-store";
 import {
   calculateDistanceKm,
@@ -281,6 +282,26 @@ export function CheckoutView({
             notes: i.notes ?? null,
           })),
           createdAt: new Date().toISOString(),
+        });
+
+        useDriverStore.getState().addCustomerOrderLocal({
+          id: orderId,
+          orderNumber: previewOrderCode,
+          merchantName: merchant.name,
+          merchantLat: merchant.lat,
+          merchantLng: merchant.lng,
+          customerName: "Nadia Kusuma",
+          customerPhone: "6281234560001",
+          deliveryLabel: activeAddress.label,
+          deliveryAddress: activeAddress.address,
+          deliveryNotes: activeAddress.notes,
+          deliveryLat: activeAddress.lat,
+          deliveryLng: activeAddress.lng,
+          deliveryFee,
+          items: items.map((item) => ({
+            name: item.name,
+            qty: item.qty,
+          })),
         });
 
         clearCart();

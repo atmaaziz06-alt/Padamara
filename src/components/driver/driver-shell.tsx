@@ -62,10 +62,11 @@ export function DriverShell({
   }, [hydrated, completedOrders, payouts]);
 
   const navItems = [
-    { href: "/driver", label: "Beranda", icon: Home, exact: true, badge: 0 },
+    { href: "/driver", label: "Beranda", shortLabel: "Beranda", icon: Home, exact: true, badge: 0 },
     {
       href: "/driver/orders",
       label: "Misi & Pesanan",
+      shortLabel: "Pesanan",
       icon: PackageCheck,
       exact: false,
       badge: orderBadgeCount,
@@ -73,6 +74,7 @@ export function DriverShell({
     {
       href: "/driver/earnings",
       label: "Dompet & Pendapatan",
+      shortLabel: "Pendapatan",
       icon: Wallet,
       exact: false,
       badge: 0,
@@ -80,6 +82,7 @@ export function DriverShell({
     {
       href: "/driver/profile",
       label: "Profil Driver",
+      shortLabel: "Profil",
       icon: User,
       exact: false,
       badge: 0,
@@ -93,7 +96,7 @@ export function DriverShell({
     <div className="min-h-screen bg-paper-grain text-forest-900 flex flex-col">
       {/* Clean White Sticky Top Header (Matching Customer Polish) */}
       <header className="sticky top-0 z-40 border-b border-border/80 bg-white/95 backdrop-blur-md shadow-brand-xs">
-        <div className="container flex h-16 items-center justify-between gap-3">
+        <div className="container flex h-16 items-center justify-between gap-2 lg:gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Link
               href="/driver"
@@ -111,7 +114,7 @@ export function DriverShell({
 
             <Badge
               variant="secondary"
-              className="gap-1 px-2.5 py-1 text-[11px] shrink-0"
+              className="hidden md:inline-flex gap-1 px-2.5 py-1 text-[11px] shrink-0 whitespace-nowrap"
             >
               <Bike className="h-3.5 w-3.5 text-olive-600" />
               Driver Kampus
@@ -120,7 +123,7 @@ export function DriverShell({
             {hydrated && (
               <span
                 className={cn(
-                  "hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold",
+                  "hidden xl:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap",
                   isOnline
                     ? "border-brand-success/30 bg-brand-success/10 text-brand-success"
                     : "border-border bg-cream-200 text-muted-foreground"
@@ -132,7 +135,7 @@ export function DriverShell({
                     isOnline ? "bg-brand-success animate-pulse" : "bg-neutral-400"
                   )}
                 />
-                {isOnline ? "Status: Online" : "Status: Offline"}
+                {isOnline ? "Online" : "Offline"}
               </span>
             )}
           </div>
@@ -140,7 +143,7 @@ export function DriverShell({
           {/* Desktop Navigation */}
           <nav
             aria-label="Navigasi utama driver mahasiswa"
-            className="hidden lg:flex items-center gap-1"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0"
           >
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -150,14 +153,15 @@ export function DriverShell({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200",
+                    "inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-medium transition-all duration-200 xl:px-3.5",
                     active
                       ? "bg-forest-900 text-cream-100 shadow-brand-xs"
                       : "text-forest-900/75 hover:bg-cream-200 hover:text-forest-900"
                   )}
                 >
                   <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                  <span className="xl:hidden">{item.shortLabel}</span>
+                  <span className="hidden xl:inline">{item.label}</span>
                   {item.badge > 0 && (
                     <span
                       className={cn(
@@ -191,7 +195,7 @@ export function DriverShell({
               href="/driver/profile"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-white py-1 pl-1 pr-3 text-xs font-semibold text-forest-900 shadow-brand-xs transition-colors hover:bg-cream-100"
             >
-              <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-cream-200">
+              <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-cream-200">
                 <SafeImage
                   src={driverAvatar || MEDIA.drivers.driver1.src}
                   alt={driverName}
