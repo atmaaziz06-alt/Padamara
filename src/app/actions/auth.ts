@@ -167,6 +167,27 @@ export async function loginWithRoleAction(
 
   if (authError || !authData.user) {
     const error = authError;
+    const errorMessage = error?.message?.toLowerCase() ?? "";
+    const isNetworkError =
+      errorMessage.includes("fetch failed") ||
+      errorMessage.includes("failed to fetch") ||
+      errorMessage.includes("network") ||
+      errorMessage.includes("name not resolved") ||
+      errorMessage.includes("connection") ||
+      !error;
+
+    if (isNetworkError) {
+      const demoAccount = findBuiltinDemoAccount(
+        parsed.data.email,
+        parsed.data.password
+      );
+      if (demoAccount?.role === expectedRole) {
+        await setDemoCookie(demoAccount);
+        revalidatePath("/", "layout");
+        redirect(getSafeRedirectPath(input.next, expectedRole));
+      }
+    }
+
     return {
       error: mapSupabaseAuthError(
         error?.message ?? "Gagal masuk. Coba lagi beberapa saat."
